@@ -1,0 +1,20 @@
+#
+# copyright (c) Mark McIntyre
+#
+
+[site]
+logdir=~/logs
+
+[mqtt]
+BROKER=
+USERNAME=mquser
+PASSWORD=mqpass
+MQPORT=1883
+CAFILE=
+
+[remotehosts]
+hostlist=wordpresssite,ukmbatch,calcserver
+
+[backup]
+TARGET=thelinux
+REMOTEPATH=/data3/astrodata/allsky

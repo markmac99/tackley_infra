@@ -1,0 +1,39 @@
+---
+- hosts: "{{host | default ('aeropi')}}"
+  vars_files: 
+    - /mnt/c/Users/{{ lookup('env','USER' )}}/apikeys/mqvariables.enc
+  vars:
+    srcdir: "/mnt/c/Users/{{ lookup('env','USER' )}}/OneDrive/dev/tackley/tackley_infra"
+  tasks:
+  - name: Install local monitoring tools
+    copy: src={{ item.src }} dest={{ item.dest }} mode={{ item.mode }}
+    with_items:
+    - {src: '{{srcdir}}/monitoring/install.sh', dest: '{{destdir}}/', mode: '755', backup: no }
+    - {src: '{{srcdir}}/monitoring/sendToMQTT.py', dest: '{{destdir}}/', mode: '644', backup: no }
+    - {src: '{{srcdir}}/monitoring/logToMQTT.sh', dest: '{{destdir}}/', mode: '755', backup: no }
+    - {src: '{{srcdir}}/requirements.txt', dest: '{{destdir}}/', mode: '644', backup: no }
+    - {src: '{{srcdir}}/config.ini.sample', dest: '{{destdir}}/config.ini', mode: '644', backup: no }
+
+  - name: install remote monitoring tools
+    when: "'thelinux' in inventory_hostname"
+    copy: src={{ item.src }} dest={{ item.dest }} mode={{ item.mode }}
+    with_items:
+    - {src: '{{srcdir}}/remotemon/remoteServerStats.py', dest: '{{destdir}}/', mode: '644', backup: no }
+    - {src: '{{srcdir}}/remotemon/remoteChecks.sh', dest: '{{destdir}}/', mode: '755', backup: no }
+
+  - name: update MQTT broker
+    lineinfile:
+      path: '{{destdir}}/config.ini'
+      regexp: 'BROKER='
+      line: 'BROKER=metsatpi'
+  - name: update MQTT username
+    lineinfile:
+      path: '{{destdir}}/config.ini'
+      regexp: 'USERNAME='
+      line: 'USERNAME=rmscams'
+  - name: update MQTT password
+    lineinfile:
+      path: '{{destdir}}/config.ini'
+      regexp: 'PASSWORD='
+      line: 'PASSWORD={{ rmscampassword }}'
+  
